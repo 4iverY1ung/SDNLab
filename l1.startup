@@ -1,0 +1,27 @@
+ip addr add 20.0.1.1/24 dev eth12
+
+/usr/share/openvswitch/scripts/ovs-ctl --system-id=random start
+ovs-vsctl add-br l1
+ovs-vsctl add-port l1 eth0
+ovs-vsctl add-port l1 eth1
+ovs-vsctl add-port l1 eth2
+ovs-vsctl add-port l1 eth3
+ovs-vsctl add-port l1 eth4
+ovs-vsctl add-port l1 eth5
+ovs-vsctl add-port l1 eth6
+ovs-vsctl add-port l1 eth7
+ovs-vsctl add-port l1 eth8
+ovs-vsctl add-port l1 eth9
+ovs-vsctl add-port l1 eth10
+ovs-vsctl add-port l1 eth11
+
+ovs-vsctl set bridge l1 protocols=OpenFlow10
+ovs-vsctl set-fail-mode l1 secure
+ovs-vsctl set-controller l1 tcp:20.0.1.100:6633
+
+# ovs-vsctl may reset a veth qdisc when it becomes an OVS port, so apply the
+# supplied 100-Mbps / 0.5-ms link model after adding every data port.
+for port in $(seq 0 11); do
+  tc qdisc replace dev eth${port} root handle 1: netem delay 0.5ms
+  tc qdisc replace dev eth${port} parent 1: handle 2: tbf rate 100mbit burst 50000 limit 62500
+done

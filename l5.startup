@@ -1,0 +1,19 @@
+ip addr add 20.0.1.5/24 dev eth6
+
+/usr/share/openvswitch/scripts/ovs-ctl --system-id=random start
+ovs-vsctl add-br l5
+ovs-vsctl add-port l5 eth0
+ovs-vsctl add-port l5 eth1
+ovs-vsctl add-port l5 eth2
+ovs-vsctl add-port l5 eth3
+ovs-vsctl add-port l5 eth4
+ovs-vsctl add-port l5 eth5
+
+ovs-vsctl set bridge l5 protocols=OpenFlow10
+ovs-vsctl set-fail-mode l5 secure
+ovs-vsctl set-controller l5 tcp:20.0.1.100:6633
+
+for port in $(seq 0 5); do
+  tc qdisc replace dev eth${port} root handle 1: netem delay 0.5ms
+  tc qdisc replace dev eth${port} parent 1: handle 2: tbf rate 100mbit burst 50000 limit 62500
+done

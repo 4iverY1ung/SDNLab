@@ -1,0 +1,10 @@
+ip link set dev eth0 up
+ip address add 20.0.1.100/24 dev eth0
+
+python3 /pox/pox.py openflow.of_01 --address=20.0.1.100 --port=6633 \
+  openflow.discovery \
+  openflow.spanning_tree --no-flood --hold-down \
+  project1_controller \
+  --training-port-groups=blue@10.0.1.1:5001-5010,green@10.0.1.2:5011-5018,red@10.0.1.3:5019-5024,yellow@10.0.1.4:5025-5028 \
+  --burst-window=0.75 --flow-idle-timeout=3 --link-capacity-mbps=100 \
+  > /tmp/pox.log 2>&1 &
